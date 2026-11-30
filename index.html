@@ -43,6 +43,7 @@
   .sub { font-size:11px; color:var(--muted); }
   .st { display:inline-block; padding:2px 8px; border-radius:3px; background:var(--ice); color:var(--teal); font-weight:700; font-size:12px; }
   .st.done { background:#E3F4EA; color:#1B7A4B; }
+  .tst { font-size:12px; font-weight:700; color:var(--navy); margin-top:2px; white-space:normal; max-width:240px; } .tst.ok { color:#1B7A4B; }
   a.trk { color:var(--teal); font-size:12px; font-weight:700; }
   .steps { font-size:11px; color:var(--muted); white-space:normal; max-width:320px; }
   .empty { padding:36px 16px; text-align:center; color:var(--muted); white-space:normal; }
@@ -124,7 +125,7 @@
       const steps = STATUS.map((s, k) => log["s" + k] ? `${s} ${esc(log["s" + k])}` : "").filter(Boolean).join(" → ");
       return `<tr><td><b>${esc(o.order)}</b></td><td>${esc(o.date)}</td><td>${esc(o.item || "-")}<div class="sub">${esc(o.dest || "")}</div></td>
         <td class="num">${(Number(o.cw) || 0).toFixed(1)}</td><td><span class="st${i === 6 ? " done" : ""}">${STATUS[i]}</span></td>
-        <td><div class="steps">${steps || "-"}</div></td><td>${(() => { const k = trackLink(o.track); return k ? `${esc(o.track)}<div><a class="trk" href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">${k.name} 배송 조회 ↗</a></div>` : "미국 발송 후 표시"; })()}</td></tr>`;
+        <td><div class="steps">${steps || "-"}</div></td><td>${(() => { const k = trackLink(o.track); return k ? `${esc(o.track)}<div><a class="trk" href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">${k.name} 배송 조회 ↗</a></div>${o.ts && o.ts.s ? `<div class="tst${o.ts.dl ? " ok" : ""}">${esc(o.ts.c)}: ${esc(o.ts.s)}${o.ts.at ? " · " + esc(o.ts.at) : ""}</div><div class="sub">${o.ts.ck ? "확인 " + esc(o.ts.ck) : ""}</div>` : ""}` : "미국 발송 후 표시"; })()}</td></tr>`;
     }).join("") : `<tr><td colspan="7" class="empty">${list.length ? "이 단계에 해당하는 주문이 없습니다." : "아직 등록된 주문이 없습니다. 주문이 접수되면 여기에 표시됩니다."}</td></tr>`;
     if (data.updated) { const d = new Date(data.updated); $("updated").textContent = "최근 반영 " + d.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "medium", timeStyle: "short" }); $("updated").hidden = false; }
   }
