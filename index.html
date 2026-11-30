@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>미국 B2C 배송 진행 현황 | ENOMAD</title>
+<style>
+  :root { --bg:#F4F8FA; --surface:#fff; --ink:#22303A; --muted:#62717C; --rule:#D9E1E7; --navy:#0E2841; --teal:#156082; --ice:#E6F3FA; --danger:#B42318; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; font-size:14px; line-height:1.5; }
+  .bar { background:var(--navy); color:#fff; }
+  .in { max-width:1200px; margin:0 auto; padding:0 16px; }
+  .bar .in { padding-block:14px; display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; }
+  h1 { font-size:18px; margin:0; }
+  .chip { font-size:12px; border:1px solid #CAEDFB; color:#CAEDFB; padding:2px 8px; border-radius:3px; }
+  .grow { flex:1; }
+  .bar button { background:transparent; color:#CAEDFB; border:1px solid #CAEDFB; border-radius:4px; padding:5px 10px; font:inherit; font-size:12px; cursor:pointer; }
+  main.in { padding-block:22px 56px; display:flex; flex-direction:column; gap:22px; }
+  .gate { max-width:420px; margin:8vh auto 0; background:var(--surface); border:1px solid var(--rule); border-top:3px solid var(--teal); border-radius:4px; padding:24px; }
+  .gate h2 { margin:0 0 6px; font-size:16px; color:var(--navy); }
+  .gate p { margin:0 0 14px; color:var(--muted); font-size:13px; }
+  .gate form { display:flex; gap:8px; flex-wrap:wrap; }
+  input { flex:1; min-width:0; font:inherit; padding:9px 10px; border:1px solid var(--rule); border-radius:4px; letter-spacing:.04em; }
+  :focus-visible { outline:2px solid var(--teal); outline-offset:1px; }
+  .btn { background:var(--teal); color:#fff; border:0; border-radius:4px; padding:9px 18px; font:inherit; font-weight:700; cursor:pointer; }
+  .btn[disabled] { opacity:.6; }
+  .err { color:var(--danger); font-size:13px; margin-top:10px; }
+  .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+  .kpi { background:var(--surface); border-top:3px solid var(--teal); border-radius:4px; padding:12px 14px; }
+  .kpi .l { font-size:12px; color:var(--muted); } .kpi .v { font-size:22px; font-weight:700; color:var(--navy); font-variant-numeric:tabular-nums; }
+  h2.sec { font-size:15px; margin:0 0 10px; padding-bottom:6px; border-bottom:2px solid var(--teal); color:var(--navy); display:flex; gap:10px; align-items:baseline; flex-wrap:wrap; }
+  h2.sec small { font-weight:400; color:var(--muted); font-size:13px; }
+  .pipe { display:flex; gap:6px; flex-wrap:wrap; }
+  .pipe button { flex:1 1 104px; background:var(--surface); color:var(--ink); border:1px solid var(--rule); border-radius:4px; padding:9px 8px; cursor:pointer; font:inherit; }
+  .pipe button[aria-pressed="true"] { background:var(--ice); border-color:var(--teal); }
+  .pipe .n { display:block; font-size:20px; font-weight:700; color:var(--navy); } .pipe .t { font-size:12px; color:var(--muted); }
+  .scroll { overflow-x:auto; background:var(--surface); border:1px solid var(--rule); border-radius:4px; }
+  table { border-collapse:collapse; width:100%; min-width:820px; }
+  th { background:var(--navy); color:#fff; font-size:12px; font-weight:500; padding:8px; text-align:left; white-space:nowrap; }
+  td { padding:8px; border-bottom:1px solid var(--rule); white-space:nowrap; vertical-align:top; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
+  .sub { font-size:11px; color:var(--muted); }
+  .st { display:inline-block; padding:2px 8px; border-radius:3px; background:var(--ice); color:var(--teal); font-weight:700; font-size:12px; }
+  .st.done { background:#E3F4EA; color:#1B7A4B; }
+  .steps { font-size:11px; color:var(--muted); white-space:normal; max-width:320px; }
+  .empty { padding:36px 16px; text-align:center; color:var(--muted); white-space:normal; }
+  footer { color:var(--muted); font-size:12px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="bar"><div class="in">
+  <h1>미국 B2C 배송 진행 현황</h1>
+  <span class="chip">ENOMAD</span>
+  <span class="grow"></span>
+  <span class="chip" id="updated" hidden></span>
+  <button type="button" id="lock" hidden>잠그기</button>
+</div></div>
+
+<main class="in">
+  <div class="gate" id="gate">
+    <h2>접속 코드를 입력해 주세요</h2>
+    <p>ENOMAD에서 안내받은 접속 코드가 있어야 진행 현황을 볼 수 있습니다.</p>
+    <form id="gateForm" autocomplete="off">
+      <input id="code" type="password" aria-label="접속 코드" placeholder="접속 코드" autocapitalize="characters" spellcheck="false">
+      <button class="btn" id="go" type="submit">확인</button>
+    </form>
+    <div class="err" id="err" hidden></div>
+  </div>
+
+  <div id="app" hidden>
+    <div class="kpis" id="kpis"></div>
+    <section style="margin-top:22px">
+      <h2 class="sec">진행 단계 <small>누르면 그 단계의 주문만 봅니다</small></h2>
+      <div class="pipe" id="pipe"></div>
+    </section>
+    <section style="margin-top:22px">
+      <h2 class="sec">주문 목록 <small id="count"></small></h2>
+      <div class="scroll"><table>
+        <thead><tr><th>주문번호</th><th>접수일</th><th>상품 · 도착지</th><th class="num">청구 kg</th><th>현재 상태</th><th>진행 이력</th><th>UPS / FedEx 송장번호</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </section>
+    <footer style="margin-top:22px">문의: ENOMAD CO., LTD. · sel@enomad.co.kr · 070-5221-0842. 청구 kg는 실중량과 부피중량(가로×세로×높이 cm ÷ 5,000) 중 큰 값을 0.5kg 단위로 올린 값입니다.</footer>
+  </div>
+</main>
+
+<script>
+(() => {
+  const STATUS = ["접수", "라벨 전달", "입고", "특송 출발", "LA 도착", "미국 발송", "배송 완료"];
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  let data = null, filter = null;
+
+  async function decrypt(code) {
+    const res = await fetch("data.enc.json?t=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) throw new Error("load");
+    const p = await res.json();
+    const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(code), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(p.salt), iterations: p.iter, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    let plain;
+    try { plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(p.iv) }, key, b64(p.ct)); } catch (e) { throw new Error("code"); }
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+
+  function render() {
+    const list = data.orders || [], idx = (o) => Math.min(6, Math.max(0, Number(o.st) || 0));
+    const done = list.filter((o) => idx(o) === 6).length;
+    $("kpis").innerHTML = [["전체 주문", list.length + "건"], ["진행 중", (list.length - done) + "건"], ["배송 완료", done + "건"]]
+      .map(([l, v]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+    $("pipe").innerHTML = STATUS.map((s, i) => `<button type="button" data-st="${i}" aria-pressed="${filter === i}"><span class="n">${list.filter((o) => idx(o) === i).length}</span><span class="t">${s}</span></button>`).join("");
+    const shown = list.filter((o) => filter === null || idx(o) === filter)
+      .sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.order).localeCompare(String(a.order), "ko", { numeric: true }));
+    $("count").textContent = shown.length + "건" + (filter !== null ? ` · ${STATUS[filter]}만 보기` : "");
+    $("rows").innerHTML = shown.length ? shown.map((o) => {
+      const i = idx(o), log = o.log || {};
+      const steps = STATUS.map((s, k) => log["s" + k] ? `${s} ${esc(log["s" + k])}` : "").filter(Boolean).join(" → ");
+      return `<tr><td><b>${esc(o.order)}</b></td><td>${esc(o.date)}</td><td>${esc(o.item || "-")}<div class="sub">${esc(o.dest || "")}</div></td>
+        <td class="num">${(Number(o.cw) || 0).toFixed(1)}</td><td><span class="st${i === 6 ? " done" : ""}">${STATUS[i]}</span></td>
+        <td><div class="steps">${steps || "-"}</div></td><td>${esc(o.track || "미국 발송 후 표시")}</td></tr>`;
+    }).join("") : `<tr><td colspan="7" class="empty">${list.length ? "이 단계에 해당하는 주문이 없습니다." : "아직 등록된 주문이 없습니다. 주문이 접수되면 여기에 표시됩니다."}</td></tr>`;
+    if (data.updated) { const d = new Date(data.updated); $("updated").textContent = "최근 반영 " + d.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "medium", timeStyle: "short" }); $("updated").hidden = false; }
+  }
+  function open(d) { data = d; $("gate").hidden = true; $("app").hidden = false; $("lock").hidden = false; render(); }
+  function lock() { try { sessionStorage.removeItem("c2c_code"); } catch (e) {} data = null; $("app").hidden = true; $("lock").hidden = true; $("updated").hidden = true; $("gate").hidden = false; $("code").value = ""; $("code").focus(); }
+
+  async function tryCode(code, quiet) {
+    $("go").disabled = true; $("err").hidden = true;
+    try { const d = await decrypt(code); try { sessionStorage.setItem("c2c_code", code); } catch (e) {} open(d); }
+    catch (e) { if (!quiet) { $("err").textContent = e.message === "code" ? "접속 코드가 맞지 않습니다. 다시 확인해 주세요." : "데이터를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요."; $("err").hidden = false; } try { sessionStorage.removeItem("c2c_code"); } catch (x) {} }
+    $("go").disabled = false;
+  }
+  $("gateForm").addEventListener("submit", (e) => { e.preventDefault(); const c = $("code").value.trim().toUpperCase(); if (c) tryCode(c, false); });
+  $("lock").addEventListener("click", lock);
+  $("pipe").addEventListener("click", (e) => { const b = e.target.closest("button[data-st]"); if (!b) return; const i = Number(b.dataset.st); filter = filter === i ? null : i; render(); });
+  if (!window.crypto || !crypto.subtle) { $("err").textContent = "이 브라우저에서는 열 수 없습니다. 최신 Chrome, Edge, Safari에서 https 주소로 열어 주세요."; $("err").hidden = false; return; }
+  let saved = null; try { saved = sessionStorage.getItem("c2c_code"); } catch (e) {}
+  if (saved) tryCode(saved, true); else $("code").focus();
+})();
+</script>
+</body>
+</html>
