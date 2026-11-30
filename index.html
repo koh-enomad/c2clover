@@ -96,12 +96,12 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   let data = null, filter = null;
-  // 송장번호 → 운송사 조회 링크. UPS와 FedEx 링크를 둘 다 보여 주고, 번호 형식으로 추정한 쪽을 앞에 둔다(숫자 12·15·20자리는 FedEx, 그 밖은 UPS).
+  // 송장번호 → 운송사 조회 링크. 번호 형식에 맞는 운송사 하나만 보여 준다(숫자 12·15·20자리는 FedEx, 그 밖은 UPS).
   const trackLinks = (t) => { const v = String(t || "").replace(/\s+/g, ""); if (!v) return "";
     const e = encodeURIComponent(v), fedexFirst = /^\d{12}$|^\d{15}$|^\d{20}$/.test(v);
     const ups = `<a class="trk" href="https://www.ups.com/track?loc=ko_KR&tracknum=${e}" target="_blank" rel="noopener noreferrer">UPS 조회 ↗</a>`;
     const fdx = `<a class="trk" href="https://www.fedex.com/fedextrack/?trknbr=${e}" target="_blank" rel="noopener noreferrer">FedEx 조회 ↗</a>`;
-    return `<div class="trks">${fedexFirst ? fdx + ups : ups + fdx}</div>`; };
+    return `<div class="trks">${fedexFirst ? fdx : ups}</div>`; };
 
   async function decrypt(code) {
     const res = await fetch("data.enc.json?t=" + Date.now(), { cache: "no-store" });
