@@ -44,6 +44,7 @@
   .st { display:inline-block; padding:2px 8px; border-radius:3px; background:var(--ice); color:var(--teal); font-weight:700; font-size:12px; }
   .st.done { background:#E3F4EA; color:#1B7A4B; }
   .tst { font-size:12px; font-weight:700; color:var(--navy); margin-top:2px; white-space:normal; max-width:240px; } .tst.ok { color:#1B7A4B; }
+  .trks { display:flex; gap:10px; flex-wrap:wrap; margin-top:2px; }
   a.trk { color:var(--teal); font-size:12px; font-weight:700; }
   .steps { font-size:11px; color:var(--muted); white-space:normal; max-width:320px; }
   .empty { padding:36px 16px; text-align:center; color:var(--muted); white-space:normal; }
@@ -95,10 +96,12 @@
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   let data = null, filter = null;
-  // 송장번호 → 운송사 조회 링크. 기본은 UPS, 숫자 12·15·20자리는 FedEx로 본다.
-  const trackLink = (t) => { const v = String(t || "").replace(/\s+/g, ""); if (!v) return null;
-    const fedex = /^\d{12}$|^\d{15}$|^\d{20}$/.test(v);
-    return { name: fedex ? "FedEx" : "UPS", url: fedex ? "https://www.fedex.com/fedextrack/?trknbr=" + encodeURIComponent(v) : "https://www.ups.com/track?loc=ko_KR&tracknum=" + encodeURIComponent(v) }; };
+  // 송장번호 → 운송사 조회 링크. UPS와 FedEx 링크를 둘 다 보여 주고, 번호 형식으로 추정한 쪽을 앞에 둔다(숫자 12·15·20자리는 FedEx, 그 밖은 UPS).
+  const trackLinks = (t) => { const v = String(t || "").replace(/\s+/g, ""); if (!v) return "";
+    const e = encodeURIComponent(v), fedexFirst = /^\d{12}$|^\d{15}$|^\d{20}$/.test(v);
+    const ups = `<a class="trk" href="https://www.ups.com/track?loc=ko_KR&tracknum=${e}" target="_blank" rel="noopener noreferrer">UPS 조회 ↗</a>`;
+    const fdx = `<a class="trk" href="https://www.fedex.com/fedextrack/?trknbr=${e}" target="_blank" rel="noopener noreferrer">FedEx 조회 ↗</a>`;
+    return `<div class="trks">${fedexFirst ? fdx + ups : ups + fdx}</div>`; };
 
   async function decrypt(code) {
     const res = await fetch("data.enc.json?t=" + Date.now(), { cache: "no-store" });
@@ -125,7 +128,7 @@
       const steps = STATUS.map((s, k) => log["s" + k] ? `${s} ${esc(log["s" + k])}` : "").filter(Boolean).join(" → ");
       return `<tr><td><b>${esc(o.order)}</b></td><td>${esc(o.date)}</td><td>${esc(o.item || "-")}<div class="sub">${esc(o.dest || "")}</div></td>
         <td class="num">${(Number(o.cw) || 0).toFixed(1)}</td><td><span class="st${i === 6 ? " done" : ""}">${STATUS[i]}</span></td>
-        <td><div class="steps">${steps || "-"}</div></td><td>${(() => { const k = trackLink(o.track); return k ? `${esc(o.track)}<div><a class="trk" href="${esc(k.url)}" target="_blank" rel="noopener noreferrer">${k.name} 배송 조회 ↗</a></div>${o.ts && o.ts.s ? `<div class="tst${o.ts.dl ? " ok" : ""}">${esc(o.ts.c)}: ${esc(o.ts.s)}${o.ts.at ? " · " + esc(o.ts.at) : ""}</div><div class="sub">${o.ts.ck ? "확인 " + esc(o.ts.ck) : ""}</div>` : ""}` : "미국 발송 후 표시"; })()}</td></tr>`;
+        <td><div class="steps">${steps || "-"}</div></td><td>${(() => { const k = trackLinks(o.track); return k ? `${esc(o.track)}${k}${o.ts && o.ts.s ? `<div class="tst${o.ts.dl ? " ok" : ""}">${esc(o.ts.c)}: ${esc(o.ts.s)}${o.ts.at ? " · " + esc(o.ts.at) : ""}</div><div class="sub">${o.ts.ck ? "확인 " + esc(o.ts.ck) : ""}</div>` : ""}` : "미국 발송 후 표시"; })()}</td></tr>`;
     }).join("") : `<tr><td colspan="7" class="empty">${list.length ? "이 단계에 해당하는 주문이 없습니다." : "아직 등록된 주문이 없습니다. 주문이 접수되면 여기에 표시됩니다."}</td></tr>`;
     if (data.updated) { const d = new Date(data.updated); $("updated").textContent = "최근 반영 " + d.toLocaleString("ko-KR", { timeZone: "Asia/Seoul", dateStyle: "medium", timeStyle: "short" }); $("updated").hidden = false; }
   }
